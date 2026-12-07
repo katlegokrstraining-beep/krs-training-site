@@ -46,10 +46,9 @@ public class LearnersController : ControllerBase
             .ThenBy(x => x.FirstNames)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(x => ToResponse(x))
             .ToListAsync(cancellationToken);
 
-        return Ok(learners);
+        return Ok(learners.Select(ToResponse));
     }
 
     [HttpGet("{id:int}")]
