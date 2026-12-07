@@ -69,6 +69,22 @@ builder.Services
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("KrsWebsite", policy =>
+    {
+        policy.WithOrigins(
+                "https://krstraining.co.za",
+                "https://www.krstraining.co.za",
+                "http://localhost:5500",
+                "http://127.0.0.1:5500",
+                "http://localhost:5173",
+                "https://localhost:5501")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("SystemAdministratorsOnly",
@@ -133,6 +149,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
 
+app.UseCors("KrsWebsite");
 app.UseAuthentication();
 app.UseAuthorization();
 
