@@ -6,7 +6,7 @@ namespace KRS.Api.DTOs;
 public class ApplicationCreateDto
 {
     [Range(1, int.MaxValue)]
-    public int LearnerId { get; set; }
+    public int? LearnerId { get; set; }
 
     [Range(1, int.MaxValue)]
     public int CourseId { get; set; }
