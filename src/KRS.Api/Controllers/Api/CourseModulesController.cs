@@ -43,6 +43,7 @@ public class CourseModulesController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = "ManageCourses")]
     public async Task<ActionResult<CourseModuleResponseDto>> Create(
         int courseId, CourseModuleCreateDto request, CancellationToken cancellationToken)
     {
@@ -72,6 +73,7 @@ public class CourseModulesController : ControllerBase
     }
 
     [HttpPut("{moduleId:int}")]
+    [Authorize(Policy = "ManageCourses")]
     public async Task<ActionResult<CourseModuleResponseDto>> Update(
         int courseId, int moduleId, CourseModuleCreateDto request,
         CancellationToken cancellationToken)
@@ -96,6 +98,7 @@ public class CourseModulesController : ControllerBase
     }
 
     [HttpDelete("{moduleId:int}")]
+    [Authorize(Policy = "ManageCourses")]
     public async Task<IActionResult> Delete(
         int courseId, int moduleId, CancellationToken cancellationToken)
     {
