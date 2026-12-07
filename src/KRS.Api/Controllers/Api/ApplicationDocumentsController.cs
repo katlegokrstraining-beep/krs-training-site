@@ -37,10 +37,9 @@ public class ApplicationDocumentsController : ControllerBase
         var documents = await _context.ApplicationDocuments.AsNoTracking()
             .Where(x => x.LearnerApplicationId == applicationId)
             .OrderByDescending(x => x.UploadedUtc)
-            .Select(x => ToResponse(x))
             .ToListAsync(cancellationToken);
 
-        return Ok(documents);
+        return Ok(documents.Select(ToResponse));
     }
 
     [HttpPost]
