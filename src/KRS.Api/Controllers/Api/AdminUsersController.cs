@@ -13,14 +13,10 @@ namespace KRS.Api.Controllers.Api;
 public class AdminUsersController : ControllerBase
 {
     private readonly UserManager<IdentityUser> _userManager;
-    private readonly RoleManager<IdentityRole> _roleManager;
 
-    public AdminUsersController(
-        UserManager<IdentityUser> userManager,
-        RoleManager<IdentityRole> roleManager)
+    public AdminUsersController(UserManager<IdentityUser> userManager)
     {
         _userManager = userManager;
-        _roleManager = roleManager;
     }
 
     [HttpGet]
