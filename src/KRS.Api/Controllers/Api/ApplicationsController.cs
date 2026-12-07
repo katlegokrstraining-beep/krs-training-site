@@ -44,10 +44,9 @@ public class ApplicationsController : ControllerBase
 
         var applications = await query
             .OrderByDescending(x => x.DateSubmittedUtc)
-            .Select(x => ToResponse(x))
             .ToListAsync(cancellationToken);
 
-        return Ok(applications);
+        return Ok(applications.Select(ToResponse));
     }
 
     [HttpGet("{id:int}")]
