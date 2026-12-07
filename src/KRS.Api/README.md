@@ -4,11 +4,20 @@ ASP.NET Core MVC and Web API application for KRS Training & Projects.
 
 ## Technology
 
-- .NET 10
+- .NET 9
 - ASP.NET Core MVC and API controllers
-- Entity Framework Core 10
+- Entity Framework Core 9
 - SQL Server
 - ASP.NET Core Identity
+
+## Current domain foundation
+
+- Learners and learner status
+- Course categories
+- Courses and programme types
+- Course modules
+
+Programme types currently include Learnership, Short Course, Skills Programme, Qualification and Other.
 
 ## Local setup
 
