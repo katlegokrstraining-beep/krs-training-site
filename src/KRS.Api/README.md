@@ -19,6 +19,36 @@ ASP.NET Core MVC and Web API application for KRS Training & Projects.
 
 Programme types currently include Learnership, Short Course, Skills Programme, Qualification and Other.
 
+## API endpoints
+
+All management endpoints below require an authenticated user. The health endpoint is public.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/health` | Public API health check |
+| GET | `/api/learners` | List/search learners; supports `search`, `page`, `pageSize` |
+| GET | `/api/learners/{id}` | Get one learner |
+| POST | `/api/learners` | Create learner |
+| PUT | `/api/learners/{id}` | Update learner |
+| DELETE | `/api/learners/{id}` | Delete learner |
+| GET | `/api/course-categories` | List categories; supports `activeOnly` |
+| GET | `/api/course-categories/{id}` | Get one category |
+| POST | `/api/course-categories` | Create category |
+| PUT | `/api/course-categories/{id}` | Update category |
+| DELETE | `/api/course-categories/{id}` | Delete category when no courses use it |
+| GET | `/api/courses` | List/filter courses; supports `search`, `categoryId`, `programmeType`, `activeOnly` |
+| GET | `/api/courses/{id}` | Get one course |
+| POST | `/api/courses` | Create course |
+| PUT | `/api/courses/{id}` | Update course |
+| DELETE | `/api/courses/{id}` | Delete course |
+| GET | `/api/courses/{courseId}/modules` | List course modules |
+| GET | `/api/courses/{courseId}/modules/{moduleId}` | Get one module |
+| POST | `/api/courses/{courseId}/modules` | Add module to a course |
+| PUT | `/api/courses/{courseId}/modules/{moduleId}` | Update course module |
+| DELETE | `/api/courses/{courseId}/modules/{moduleId}` | Delete course module |
+
+The API uses request/response DTOs so clients do not write directly to database entities. Learner and course endpoints validate required fields and check unique identifiers before saving.
+
 ## Local setup
 
 1. Open the root `krs-training-site.sln` solution in Visual Studio.
@@ -28,6 +58,10 @@ Programme types currently include Learnership, Short Course, Skills Programme, Q
 5. Run the project.
 
 The health endpoint is available at `/api/health`. In Development, the OpenAPI document is available at `/openapi/v1.json`.
+
+## Authentication note
+
+Management controllers are protected with ASP.NET Core `[Authorize]`. The Identity store is configured, but dedicated login/token endpoints and role-based permissions are a subsequent implementation step. Do not expose these management endpoints publicly.
 
 ## Database safety
 
