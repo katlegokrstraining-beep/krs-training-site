@@ -26,10 +26,9 @@ public class CourseModulesController : ControllerBase
         var modules = await _context.CourseModules.AsNoTracking()
             .Where(x => x.CourseId == courseId)
             .OrderBy(x => x.ModuleName)
-            .Select(x => ToResponse(x))
             .ToListAsync(cancellationToken);
 
-        return Ok(modules);
+        return Ok(modules.Select(ToResponse));
     }
 
     [HttpGet("{moduleId:int}")]
@@ -37,11 +36,10 @@ public class CourseModulesController : ControllerBase
         int courseId, int moduleId, CancellationToken cancellationToken)
     {
         var module = await _context.CourseModules.AsNoTracking()
-            .Where(x => x.CourseId == courseId && x.Id == moduleId)
-            .Select(x => ToResponse(x))
-            .FirstOrDefaultAsync(cancellationToken);
+            .FirstOrDefaultAsync(
+                x => x.CourseId == courseId && x.Id == moduleId, cancellationToken);
 
-        return module is null ? NotFound() : Ok(module);
+        return module is null ? NotFound() : Ok(ToResponse(module));
     }
 
     [HttpPost]
