@@ -1,3 +1,4 @@
+using KRS.Api.Authorization;
 using KRS.Api.Data;
 using KRS.Api.DTOs;
 using KRS.Api.Models;
@@ -30,6 +31,9 @@ public class ApplicationDocumentsController : ControllerBase
     public async Task<ActionResult<IEnumerable<ApplicationDocumentResponseDto>>> GetAll(
         int applicationId, CancellationToken cancellationToken)
     {
+        if (!await CanAccessApplicationAsync(applicationId, cancellationToken))
+            return NotFound(new { message = "The application was not found." });
+
         if (!await _context.LearnerApplications.AnyAsync(
             x => x.Id == applicationId, cancellationToken))
             return NotFound(new { message = "The application was not found." });
@@ -49,6 +53,9 @@ public class ApplicationDocumentsController : ControllerBase
         int applicationId, [FromForm] DocumentUploadDto request,
         CancellationToken cancellationToken)
     {
+        if (!await CanAccessApplicationAsync(applicationId, cancellationToken))
+            return NotFound(new { message = "The application was not found." });
+
         var applicationExists = await _context.LearnerApplications.AnyAsync(
             x => x.Id == applicationId, cancellationToken);
         if (!applicationExists)
@@ -120,6 +127,9 @@ public class ApplicationDocumentsController : ControllerBase
     public async Task<IActionResult> Download(
         int applicationId, int documentId, CancellationToken cancellationToken)
     {
+        if (!await CanAccessApplicationAsync(applicationId, cancellationToken))
+            return NotFound();
+
         var document = await _context.ApplicationDocuments.AsNoTracking()
             .FirstOrDefaultAsync(x =>
                 x.Id == documentId && x.LearnerApplicationId == applicationId,
@@ -143,6 +153,9 @@ public class ApplicationDocumentsController : ControllerBase
     public async Task<IActionResult> Delete(
         int applicationId, int documentId, CancellationToken cancellationToken)
     {
+        if (!await CanAccessApplicationAsync(applicationId, cancellationToken))
+            return NotFound();
+
         var document = await _context.ApplicationDocuments.FirstOrDefaultAsync(
             x => x.Id == documentId && x.LearnerApplicationId == applicationId,
             cancellationToken);
@@ -160,6 +173,20 @@ public class ApplicationDocumentsController : ControllerBase
         _context.ApplicationDocuments.Remove(document);
         await _context.SaveChangesAsync(cancellationToken);
         return NoContent();
+    }
+
+    private async Task<bool> CanAccessApplicationAsync(
+        int applicationId, CancellationToken cancellationToken)
+    {
+        if (User.IsInRole(KrsRoles.Learner))
+        {
+            return await LearnerOwnership.OwnsApplicationAsync(
+                User, _context, applicationId, cancellationToken);
+        }
+
+        return User.IsInRole(KrsRoles.SystemAdministrator) ||
+               User.IsInRole(KrsRoles.TrainingCoordinator) ||
+               User.IsInRole(KrsRoles.Administrator);
     }
 
     private static async Task<bool> HasValidSignatureAsync(
