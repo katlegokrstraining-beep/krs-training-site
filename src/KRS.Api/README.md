@@ -13,41 +13,38 @@ ASP.NET Core MVC and Web API application for KRS Training & Projects.
 ## Current domain foundation
 
 - Learners and learner status
-- Course categories
-- Courses and programme types
-- Course modules
+- Course categories, courses and course modules
+- Learner applications and application statuses
+- Private application document metadata and file storage
 
-Programme types currently include Learnership, Short Course, Skills Programme, Qualification and Other.
+Programme types include Learnership, Short Course, Skills Programme, Qualification and Other.
 
 ## API endpoints
 
-All management endpoints below require an authenticated user. The health endpoint is public.
+All management endpoints require an authenticated user. The health endpoint is public.
 
 | Method | Route | Purpose |
 |---|---|---|
 | GET | `/api/health` | Public API health check |
-| GET | `/api/learners` | List/search learners; supports `search`, `page`, `pageSize` |
-| GET | `/api/learners/{id}` | Get one learner |
-| POST | `/api/learners` | Create learner |
-| PUT | `/api/learners/{id}` | Update learner |
-| DELETE | `/api/learners/{id}` | Delete learner |
-| GET | `/api/course-categories` | List categories; supports `activeOnly` |
-| GET | `/api/course-categories/{id}` | Get one category |
-| POST | `/api/course-categories` | Create category |
-| PUT | `/api/course-categories/{id}` | Update category |
-| DELETE | `/api/course-categories/{id}` | Delete category when no courses use it |
-| GET | `/api/courses` | List/filter courses; supports `search`, `categoryId`, `programmeType`, `activeOnly` |
-| GET | `/api/courses/{id}` | Get one course |
-| POST | `/api/courses` | Create course |
-| PUT | `/api/courses/{id}` | Update course |
-| DELETE | `/api/courses/{id}` | Delete course |
-| GET | `/api/courses/{courseId}/modules` | List course modules |
-| GET | `/api/courses/{courseId}/modules/{moduleId}` | Get one module |
-| POST | `/api/courses/{courseId}/modules` | Add module to a course |
-| PUT | `/api/courses/{courseId}/modules/{moduleId}` | Update course module |
-| DELETE | `/api/courses/{courseId}/modules/{moduleId}` | Delete course module |
+| GET/POST | `/api/learners` | List/search and register learners |
+| GET/PUT/DELETE | `/api/learners/{id}` | View, update or delete learner |
+| GET/POST | `/api/course-categories` | List and create categories |
+| GET/PUT/DELETE | `/api/course-categories/{id}` | View, update or delete category |
+| GET/POST | `/api/courses` | List/filter and create courses |
+| GET/PUT/DELETE | `/api/courses/{id}` | View, update or delete course |
+| GET/POST | `/api/courses/{courseId}/modules` | List and add course modules |
+| GET/PUT/DELETE | `/api/courses/{courseId}/modules/{moduleId}` | View, update or delete module |
+| GET/POST | `/api/applications` | List/filter and create learner applications |
+| GET | `/api/applications/{id}` | View application |
+| PATCH | `/api/applications/{id}/status` | Update application review status and internal notes |
+| GET | `/api/applications/{applicationId}/documents` | List application documents |
+| POST | `/api/applications/{applicationId}/documents` | Upload a document using multipart/form-data |
+| GET | `/api/applications/{applicationId}/documents/{documentId}/download` | Download a private document |
+| DELETE | `/api/applications/{applicationId}/documents/{documentId}` | Delete a document |
 
-The API uses request/response DTOs so clients do not write directly to database entities. Learner and course endpoints validate required fields and check unique identifiers before saving.
+Application filters include learner ID, course ID and status. Course filters include search term, category, programme type and active status.
+
+Document upload accepts PDF, JPG, JPEG, PNG and DOCX files up to 10 MB. Files are stored under the application's private `App_Data/KrsDocuments` directory, outside `wwwroot`, and are served only through the authenticated download endpoint. The API checks the file extension and basic file signature. Production deployments should additionally run malware scanning and enforce appropriate backup and retention policies.
 
 ## Local setup
 
@@ -61,7 +58,7 @@ The health endpoint is available at `/api/health`. In Development, the OpenAPI d
 
 ## Authentication note
 
-Management controllers are protected with ASP.NET Core `[Authorize]`. The Identity store is configured, but dedicated login/token endpoints and role-based permissions are a subsequent implementation step. Do not expose these management endpoints publicly.
+Management controllers use ASP.NET Core `[Authorize]`. Identity storage is configured, but dedicated login/token endpoints and role-based permissions are a subsequent implementation step. Do not expose management endpoints publicly before the authentication flow is complete.
 
 ## Database safety
 
