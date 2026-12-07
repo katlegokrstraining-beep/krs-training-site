@@ -1,3 +1,4 @@
+using KRS.Api.Authorization;
 using KRS.Api.Data;
 using KRS.Api.DTOs;
 using KRS.Api.Models;
@@ -17,6 +18,7 @@ public class LearnersController : ControllerBase
     public LearnersController(KrsDbContext context) => _context = context;
 
     [HttpGet]
+    [Authorize(Policy = "ManageLearners")]
     [ProducesResponseType(typeof(IEnumerable<LearnerResponseDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<LearnerResponseDto>>> GetAll(
         [FromQuery] string? search,
@@ -57,6 +59,19 @@ public class LearnersController : ControllerBase
     public async Task<ActionResult<LearnerResponseDto>> GetById(
         int id, CancellationToken cancellationToken)
     {
+        if (User.IsInRole(KrsRoles.Learner))
+        {
+            var ownedLearnerId = await LearnerOwnership.FindCurrentLearnerIdAsync(
+                User, _context, cancellationToken);
+            if (ownedLearnerId != id) return Forbid();
+        }
+        else if (!User.IsInRole(KrsRoles.SystemAdministrator) &&
+                 !User.IsInRole(KrsRoles.TrainingCoordinator) &&
+                 !User.IsInRole(KrsRoles.Administrator))
+        {
+            return Forbid();
+        }
+
         var learner = await _context.Learners.AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
@@ -64,6 +79,7 @@ public class LearnersController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = "ManageLearners")]
     [ProducesResponseType(typeof(LearnerResponseDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<LearnerResponseDto>> Create(
@@ -113,6 +129,7 @@ public class LearnersController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Policy = "ManageLearners")]
     [ProducesResponseType(typeof(LearnerResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -169,6 +186,7 @@ public class LearnersController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Policy = "SystemAdministratorsOnly")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
