@@ -58,6 +58,7 @@ public class CourseCategoriesController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = "ManageCourses")]
     public async Task<ActionResult<CourseCategoryResponseDto>> Create(
         CourseCategoryCreateDto request, CancellationToken cancellationToken)
     {
@@ -89,6 +90,7 @@ public class CourseCategoriesController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Policy = "ManageCourses")]
     public async Task<ActionResult<CourseCategoryResponseDto>> Update(
         int id, CourseCategoryCreateDto request, CancellationToken cancellationToken)
     {
@@ -120,6 +122,7 @@ public class CourseCategoriesController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Policy = "ManageCourses")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         var category = await _context.CourseCategories
