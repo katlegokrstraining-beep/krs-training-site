@@ -114,7 +114,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 var app = builder.Build();
 
-await KrsIdentitySeeder.SeedAsync(
+await DbInitializer.InitializeAsync(
     app.Services,
     app.Configuration,
     app.Logger);
