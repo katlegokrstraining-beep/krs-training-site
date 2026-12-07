@@ -1,3 +1,4 @@
+using KRS.Api.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -15,11 +16,48 @@ public class KrsDbContext : IdentityDbContext<IdentityUser, IdentityRole, string
     {
     }
 
+    public DbSet<Learner> Learners => Set<Learner>();
+    public DbSet<CourseCategory> CourseCategories => Set<CourseCategory>();
+    public DbSet<Course> Courses => Set<Course>();
+    public DbSet<CourseModule> CourseModules => Set<CourseModule>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
-        // KRS-specific entity mappings will be added here as the learner,
-        // course, application and programme models are introduced.
+        builder.Entity<Learner>(entity =>
+        {
+            entity.HasIndex(x => x.LearnerNumber).IsUnique();
+
+            entity.HasIndex(x => x.IdentificationOrPassportNumber)
+                .IsUnique()
+                .HasFilter("[IdentificationOrPassportNumber] IS NOT NULL");
+        });
+
+        builder.Entity<CourseCategory>(entity =>
+        {
+            entity.HasIndex(x => x.Name).IsUnique();
+        });
+
+        builder.Entity<Course>(entity =>
+        {
+            entity.HasIndex(x => x.CourseCode).IsUnique();
+            entity.Property(x => x.Price).HasPrecision(18, 2);
+
+            entity.HasOne(x => x.Category)
+                .WithMany(x => x.Courses)
+                .HasForeignKey(x => x.CourseCategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<CourseModule>(entity =>
+        {
+            entity.HasIndex(x => new { x.CourseId, x.ModuleCode }).IsUnique();
+
+            entity.HasOne(x => x.Course)
+                .WithMany(x => x.Modules)
+                .HasForeignKey(x => x.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
     }
 }
