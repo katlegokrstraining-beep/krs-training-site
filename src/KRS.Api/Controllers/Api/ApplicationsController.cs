@@ -103,7 +103,7 @@ public class ApplicationsController : ControllerBase
         }
         else if (CanReviewApplications())
         {
-            learnerId = request.LearnerId;
+            learnerId = request.LearnerId ?? 0;
         }
         else
         {
