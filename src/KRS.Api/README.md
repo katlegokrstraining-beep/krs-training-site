@@ -32,6 +32,14 @@ Authentication endpoints:
 |---|---|---|
 | POST | `/api/auth/login` | Sign in with email and password and receive a JWT |
 | GET | `/api/auth/me` | Return the signed-in user's ID, email and roles |
+| GET | `/api/admin/users` | List users; supports `search`, `role`, `page` and `pageSize` filters (System Administrator only) |
+| GET | `/api/admin/users/{id}` | View a user account (System Administrator only) |
+| POST | `/api/admin/users` | Create a user and assign one or more roles (System Administrator only) |
+| PUT | `/api/admin/users/{id}/roles` | Replace a user's role assignments (System Administrator only) |
+| POST | `/api/admin/users/{id}/activate` | Activate a user account (System Administrator only) |
+| POST | `/api/admin/users/{id}/deactivate` | Deactivate a user account (System Administrator only) |
+| POST | `/api/admin/users/{id}/reset-password` | Set a new password for a user (System Administrator only) |
+| GET | `/api/admin/users/roles` | List the available KRS roles (System Administrator only) |
 
 Access tokens expire after 30 minutes by default. A stateless JWT cannot be invalidated by a server-side logout call unless token revocation is added; clients should discard the token when signing out. Refresh tokens and revocation are not part of this initial authentication foundation.
 
@@ -43,7 +51,7 @@ The following roles are seeded when the application starts:
 - Assessor
 - Learner
 
-Role-based authorization policies are defined for system administration, learner management, course management, application review, assessment and learner-portal access. Existing management controllers still need their individual role policies applied in the next authorization pass.
+Role-based authorization policies protect learner management, course management, application review, assessment and learner-portal access. The user-management endpoints described below are restricted to the System Administrator role.
 
 ### JWT configuration
 
@@ -62,7 +70,7 @@ dotnet user-secrets init
 dotnet user-secrets set "Jwt:Key" "replace-with-a-random-secret-of-at-least-32-characters"
 ```
 
-The first System Administrator can be provisioned using server-side configuration values `BootstrapAdmin:Email` and `BootstrapAdmin:Password`. When both are supplied, startup creates that account if it does not exist and assigns the System Administrator role. If either value is absent, the application seeds roles only. Never put the bootstrap password in source control.
+Bootstrap administrator accounts are configured under `BootstrapAdmins`. Each entry requires an `Email` value in appsettings and a matching `Password` supplied through user secrets locally or secure environment variables in production. The current configured entries are `KatlegoTraining` and `RenayTraining`. When both values are supplied for an entry, startup creates that account if it does not exist and ensures it has the System Administrator role. Never put bootstrap passwords in source control.
 
 ## API endpoints
 
