@@ -1,12 +1,28 @@
+using System.Text;
+using KRS.Api.Authorization;
 using KRS.Api.Data;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("KrsConnection")
     ?? throw new InvalidOperationException(
         "Connection string 'KrsConnection' was not found.");
+
+var jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException(
+        "JWT signing key is missing. Configure Jwt:Key using user secrets locally and an environment variable in production.");
+
+if (Encoding.UTF8.GetByteCount(jwtKey) < 32)
+    throw new InvalidOperationException("The JWT signing key must be at least 32 bytes long.");
+
+var jwtIssuer = builder.Configuration["Jwt:Issuer"]
+    ?? throw new InvalidOperationException("JWT issuer is not configured.");
+var jwtAudience = builder.Configuration["Jwt:Audience"]
+    ?? throw new InvalidOperationException("JWT audience is not configured.");
 
 builder.Services.AddDbContext<KrsDbContext>(options =>
     options.UseSqlServer(connectionString));
@@ -26,9 +42,66 @@ builder.Services
     .AddEntityFrameworkStores<KrsDbContext>()
     .AddDefaultTokenProviders();
 
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultForbidScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtIssuer,
+            ValidateAudience = true,
+            ValidAudience = jwtAudience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1),
+            NameClaimType = System.Security.Claims.ClaimTypes.Name,
+            RoleClaimType = System.Security.Claims.ClaimTypes.Role
+        };
+    });
+
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
-builder.Services.AddAuthorization();
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("SystemAdministratorsOnly",
+        policy => policy.RequireRole(KrsRoles.SystemAdministrator));
+
+    options.AddPolicy("ManageLearners",
+        policy => policy.RequireRole(
+            KrsRoles.SystemAdministrator,
+            KrsRoles.TrainingCoordinator,
+            KrsRoles.Administrator));
+
+    options.AddPolicy("ManageCourses",
+        policy => policy.RequireRole(
+            KrsRoles.SystemAdministrator,
+            KrsRoles.TrainingCoordinator));
+
+    options.AddPolicy("ReviewApplications",
+        policy => policy.RequireRole(
+            KrsRoles.SystemAdministrator,
+            KrsRoles.TrainingCoordinator,
+            KrsRoles.Administrator));
+
+    options.AddPolicy("AssessLearners",
+        policy => policy.RequireRole(
+            KrsRoles.SystemAdministrator,
+            KrsRoles.Assessor));
+
+    options.AddPolicy("AccessLearnerPortal",
+        policy => policy.RequireRole(
+            KrsRoles.SystemAdministrator,
+            KrsRoles.Learner));
+});
+
 builder.Services.AddOpenApi();
 
 builder.Services.ConfigureApplicationCookie(options =>
@@ -40,6 +113,11 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 var app = builder.Build();
+
+await KrsIdentitySeeder.SeedAsync(
+    app.Services,
+    app.Configuration,
+    app.Logger);
 
 if (app.Environment.IsDevelopment())
 {
