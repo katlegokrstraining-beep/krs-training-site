@@ -53,6 +53,22 @@ public class LearnersController : ControllerBase
         return Ok(learners.Select(ToResponse));
     }
 
+    [HttpGet("me")]
+    [Authorize(Roles = KrsRoles.Learner)]
+    public async Task<ActionResult<LearnerResponseDto>> GetMyProfile(
+        CancellationToken cancellationToken)
+    {
+        var learnerId = await LearnerOwnership.FindCurrentLearnerIdAsync(
+            User, _context, cancellationToken);
+
+        if (!learnerId.HasValue) return NotFound();
+
+        var learner = await _context.Learners.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == learnerId.Value, cancellationToken);
+
+        return learner is null ? NotFound() : Ok(ToResponse(learner));
+    }
+
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(LearnerResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
