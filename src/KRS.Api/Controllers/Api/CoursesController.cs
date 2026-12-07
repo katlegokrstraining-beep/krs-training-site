@@ -51,11 +51,13 @@ public class CoursesController : ControllerBase
             query = query.Where(x => x.ProgrammeType == parsed);
         }
 
-        var courses = await query.OrderBy(x => x.Title)
-            .Select(x => ToResponse(x))
+        var courses = await query
+            .Include(x => x.Category)
+            .Include(x => x.Modules)
+            .OrderBy(x => x.Title)
             .ToListAsync(cancellationToken);
 
-        return Ok(courses);
+        return Ok(courses.Select(ToResponse));
     }
 
     [HttpGet("{id:int}")]
@@ -63,11 +65,11 @@ public class CoursesController : ControllerBase
         int id, CancellationToken cancellationToken)
     {
         var course = await _context.Courses.AsNoTracking()
-            .Where(x => x.Id == id)
-            .Select(x => ToResponse(x))
-            .FirstOrDefaultAsync(cancellationToken);
+            .Include(x => x.Category)
+            .Include(x => x.Modules)
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-        return course is null ? NotFound() : Ok(course);
+        return course is null ? NotFound() : Ok(ToResponse(course));
     }
 
     [HttpPost]
@@ -101,12 +103,12 @@ public class CoursesController : ControllerBase
         _context.Courses.Add(course);
         await _context.SaveChangesAsync(cancellationToken);
 
-        var response = await _context.Courses.AsNoTracking()
-            .Where(x => x.Id == course.Id)
-            .Select(x => ToResponse(x))
-            .FirstAsync(cancellationToken);
+        var savedCourse = await _context.Courses.AsNoTracking()
+            .Include(x => x.Category)
+            .Include(x => x.Modules)
+            .FirstAsync(x => x.Id == course.Id, cancellationToken);
 
-        return CreatedAtAction(nameof(GetById), new { id = course.Id }, response);
+        return CreatedAtAction(nameof(GetById), new { id = course.Id }, ToResponse(savedCourse));
     }
 
     [HttpPut("{id:int}")]
@@ -141,12 +143,12 @@ public class CoursesController : ControllerBase
 
         await _context.SaveChangesAsync(cancellationToken);
 
-        var response = await _context.Courses.AsNoTracking()
-            .Where(x => x.Id == id)
-            .Select(x => ToResponse(x))
-            .FirstAsync(cancellationToken);
+        var savedCourse = await _context.Courses.AsNoTracking()
+            .Include(x => x.Category)
+            .Include(x => x.Modules)
+            .FirstAsync(x => x.Id == id, cancellationToken);
 
-        return Ok(response);
+        return Ok(ToResponse(savedCourse));
     }
 
     [HttpDelete("{id:int}")]
