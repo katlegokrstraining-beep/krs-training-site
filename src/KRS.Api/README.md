@@ -9,6 +9,7 @@ ASP.NET Core MVC and Web API application for KRS Training & Projects.
 - Entity Framework Core 9
 - SQL Server
 - ASP.NET Core Identity
+- JWT Bearer authentication
 
 ## Current domain foundation
 
@@ -19,9 +20,53 @@ ASP.NET Core MVC and Web API application for KRS Training & Projects.
 
 Programme types include Learnership, Short Course, Skills Programme, Qualification and Other.
 
+## Authentication and roles
+
+The API issues JWT Bearer access tokens. Send the token on protected requests using:
+
+`Authorization: Bearer {access-token}`
+
+Authentication endpoints:
+
+| Method | Route | Purpose |
+|---|---|---|
+| POST | `/api/auth/login` | Sign in with email and password and receive a JWT |
+| GET | `/api/auth/me` | Return the signed-in user's ID, email and roles |
+
+Access tokens expire after 30 minutes by default. A stateless JWT cannot be invalidated by a server-side logout call unless token revocation is added; clients should discard the token when signing out. Refresh tokens and revocation are not part of this initial authentication foundation.
+
+The following roles are seeded when the application starts:
+
+- System Administrator
+- Training Coordinator
+- Administrator
+- Assessor
+- Learner
+
+Role-based authorization policies are defined for system administration, learner management, course management, application review, assessment and learner-portal access. Existing management controllers still need their individual role policies applied in the next authorization pass.
+
+### JWT configuration
+
+Configure these settings:
+
+- `Jwt:Issuer`
+- `Jwt:Audience`
+- `Jwt:AccessTokenMinutes`
+- `Jwt:Key` — a random secret of at least 32 bytes
+
+Do not commit production secrets. Set `Jwt__Key` as an environment variable in production. For local development, use .NET user secrets:
+
+```powershell
+cd src/KRS.Api
+dotnet user-secrets init
+dotnet user-secrets set "Jwt:Key" "replace-with-a-random-secret-of-at-least-32-characters"
+```
+
+The first System Administrator can be provisioned using server-side configuration values `BootstrapAdmin:Email` and `BootstrapAdmin:Password`. When both are supplied, startup creates that account if it does not exist and assigns the System Administrator role. If either value is absent, the application seeds roles only. Never put the bootstrap password in source control.
+
 ## API endpoints
 
-All management endpoints require an authenticated user. The health endpoint is public.
+The health endpoint is public. All management endpoints require an authenticated user.
 
 | Method | Route | Purpose |
 |---|---|---|
@@ -51,18 +96,15 @@ Document upload accepts PDF, JPG, JPEG, PNG and DOCX files up to 10 MB. Files ar
 1. Open the root `krs-training-site.sln` solution in Visual Studio.
 2. Set `src/KRS.Api` as the startup project.
 3. Update the `KrsConnection` connection string in user secrets or local development configuration to point to your local SQL Server instance.
-4. Restore NuGet packages and build the solution.
-5. Run the project.
+4. Configure a local JWT key using the user-secrets commands above.
+5. Restore NuGet packages and build the solution.
+6. Run the project.
 
 The health endpoint is available at `/api/health`. In Development, the OpenAPI document is available at `/openapi/v1.json`.
 
-## Authentication note
-
-Management controllers use ASP.NET Core `[Authorize]`. Identity storage is configured, but dedicated login/token endpoints and role-based permissions are a subsequent implementation step. Do not expose management endpoints publicly before the authentication flow is complete.
-
 ## Database safety
 
-The application does not run migrations automatically at startup. Create and review KRS migrations explicitly before applying them to a KRS database.
+The application does not run migrations automatically. Create and review KRS migrations explicitly before applying them to a KRS database.
 
 ## Project boundary
 
