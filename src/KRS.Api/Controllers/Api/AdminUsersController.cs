@@ -13,10 +13,14 @@ namespace KRS.Api.Controllers.Api;
 public class AdminUsersController : ControllerBase
 {
     private readonly UserManager<IdentityUser> _userManager;
+    private readonly RoleManager<IdentityRole> _roleManager;
 
-    public AdminUsersController(UserManager<IdentityUser> userManager)
+    public AdminUsersController(
+        UserManager<IdentityUser> userManager,
+        RoleManager<IdentityRole> roleManager)
     {
         _userManager = userManager;
+        _roleManager = roleManager;
     }
 
     [HttpGet]
@@ -34,6 +38,13 @@ public class AdminUsersController : ControllerBase
             return BadRequest(new { message = "The requested role is not a recognised KRS role." });
 
         var query = _userManager.Users.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(role))
+        {
+            var usersInRole = await _userManager.GetUsersInRoleAsync(role.Trim());
+            var userIds = usersInRole.Select(user => user.Id).ToArray();
+            query = query.Where(user => userIds.Contains(user.Id));
+        }
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -53,10 +64,6 @@ public class AdminUsersController : ControllerBase
         foreach (var user in users)
         {
             var roles = await _userManager.GetRolesAsync(user);
-            if (!string.IsNullOrWhiteSpace(role) &&
-                !roles.Contains(role.Trim(), StringComparer.OrdinalIgnoreCase))
-                continue;
-
             results.Add(ToResponse(user, roles));
         }
 
