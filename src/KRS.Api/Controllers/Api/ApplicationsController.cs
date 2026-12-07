@@ -1,3 +1,4 @@
+using KRS.Api.Authorization;
 using KRS.Api.Data;
 using KRS.Api.DTOs;
 using KRS.Api.Models;
@@ -24,6 +25,18 @@ public class ApplicationsController : ControllerBase
         [FromQuery] ApplicationStatus? status,
         CancellationToken cancellationToken)
     {
+        int? ownedLearnerId = null;
+        if (User.IsInRole(KrsRoles.Learner))
+        {
+            ownedLearnerId = await LearnerOwnership.FindCurrentLearnerIdAsync(
+                User, _context, cancellationToken);
+            if (!ownedLearnerId.HasValue) return Forbid();
+        }
+        else if (!CanReviewApplications())
+        {
+            return Forbid();
+        }
+
         var query = _context.LearnerApplications
             .AsNoTracking()
             .Include(x => x.Learner)
@@ -31,7 +44,9 @@ public class ApplicationsController : ControllerBase
             .Include(x => x.Documents)
             .AsQueryable();
 
-        if (learnerId.HasValue)
+        if (ownedLearnerId.HasValue)
+            query = query.Where(x => x.LearnerId == ownedLearnerId.Value);
+        else if (learnerId.HasValue)
             query = query.Where(x => x.LearnerId == learnerId.Value);
         if (courseId.HasValue)
             query = query.Where(x => x.CourseId == courseId.Value);
@@ -46,13 +61,24 @@ public class ApplicationsController : ControllerBase
             .OrderByDescending(x => x.DateSubmittedUtc)
             .ToListAsync(cancellationToken);
 
-        return Ok(applications.Select(ToResponse));
+        return Ok(applications.Select(x => ToResponse(x, !User.IsInRole(KrsRoles.Learner))));
     }
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ApplicationResponseDto>> GetById(
         int id, CancellationToken cancellationToken)
     {
+        if (User.IsInRole(KrsRoles.Learner))
+        {
+            if (!await LearnerOwnership.OwnsApplicationAsync(
+                User, _context, id, cancellationToken))
+                return NotFound();
+        }
+        else if (!CanReviewApplications())
+        {
+            return Forbid();
+        }
+
         var application = await _context.LearnerApplications
             .AsNoTracking()
             .Include(x => x.Learner)
@@ -60,15 +86,32 @@ public class ApplicationsController : ControllerBase
             .Include(x => x.Documents)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-        return application is null ? NotFound() : Ok(ToResponse(application));
+        return application is null ? NotFound() : Ok(ToResponse(application, !User.IsInRole(KrsRoles.Learner)));
     }
 
     [HttpPost]
     public async Task<ActionResult<ApplicationResponseDto>> Create(
         ApplicationCreateDto request, CancellationToken cancellationToken)
     {
+        int learnerId;
+        if (User.IsInRole(KrsRoles.Learner))
+        {
+            var ownedLearnerId = await LearnerOwnership.FindCurrentLearnerIdAsync(
+                User, _context, cancellationToken);
+            if (!ownedLearnerId.HasValue) return Forbid();
+            learnerId = ownedLearnerId.Value;
+        }
+        else if (CanReviewApplications())
+        {
+            learnerId = request.LearnerId;
+        }
+        else
+        {
+            return Forbid();
+        }
+
         var learner = await _context.Learners
-            .FirstOrDefaultAsync(x => x.Id == request.LearnerId, cancellationToken);
+            .FirstOrDefaultAsync(x => x.Id == learnerId, cancellationToken);
         if (learner is null)
             return BadRequest(new { message = "The selected learner does not exist." });
 
@@ -100,6 +143,7 @@ public class ApplicationsController : ControllerBase
     }
 
     [HttpPatch("{id:int}/status")]
+    [Authorize(Policy = "ReviewApplications")]
     public async Task<ActionResult<ApplicationResponseDto>> UpdateStatus(
         int id, ApplicationStatusUpdateDto request,
         CancellationToken cancellationToken)
@@ -125,6 +169,11 @@ public class ApplicationsController : ControllerBase
         return Ok(ToResponse(application));
     }
 
+    private bool CanReviewApplications() =>
+        User.IsInRole(KrsRoles.SystemAdministrator) ||
+        User.IsInRole(KrsRoles.TrainingCoordinator) ||
+        User.IsInRole(KrsRoles.Administrator);
+
     private async Task<string> GenerateApplicationNumberAsync(
         CancellationToken cancellationToken)
     {
@@ -142,7 +191,7 @@ public class ApplicationsController : ControllerBase
     private static string? CleanOptional(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    private static ApplicationResponseDto ToResponse(LearnerApplication x) => new()
+    private static ApplicationResponseDto ToResponse(LearnerApplication x, bool includeInternalNotes = true) => new()
     {
         Id = x.Id,
         ApplicationNumber = x.ApplicationNumber,
@@ -152,7 +201,7 @@ public class ApplicationsController : ControllerBase
         CourseTitle = x.Course?.Title,
         Status = x.Status,
         ApplicantMessage = x.ApplicantMessage,
-        InternalNotes = x.InternalNotes,
+        InternalNotes = includeInternalNotes ? x.InternalNotes : null,
         DateSubmittedUtc = x.DateSubmittedUtc,
         DateReviewedUtc = x.DateReviewedUtc,
         DocumentCount = x.Documents.Count
