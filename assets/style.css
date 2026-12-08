@@ -544,3 +544,68 @@ footer.site-footer a:hover { color: #FFFFFF; }
 @media (max-width: 860px) {
   nav.primary-nav ul { border-top-color: var(--line); }
 }
+
+/* ---------------- Image motion ----------------
+   Subtle reveal and hover movement for photography.
+   Respects reduced-motion preferences for accessibility.
+*/
+@keyframes krsPhotoReveal {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.hero-photo,
+.page-photo,
+.section-photo,
+.card-media,
+.training-row img {
+  animation: krsPhotoReveal 700ms ease-out both;
+}
+
+.card-media {
+  background-size: 100% 100%;
+  transition: background-size 450ms ease, filter 450ms ease;
+}
+
+.card-grid .card:hover .card-media {
+  background-size: 110% 110%;
+  filter: saturate(1.08);
+}
+
+.hero-photo,
+.page-photo,
+.section-photo {
+  transition: background-size 700ms ease, filter 500ms ease;
+}
+
+.hero-photo:hover,
+.page-photo:hover,
+.section-photo:hover {
+  filter: saturate(1.08);
+}
+
+.training-row img {
+  transition: transform 450ms ease, filter 450ms ease;
+}
+
+.training-row img:hover {
+  transform: scale(1.025);
+  filter: saturate(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo,
+  .page-photo,
+  .section-photo,
+  .card-media,
+  .training-row img {
+    animation: none !important;
+    transition: none !important;
+  }
+  .card-grid .card:hover .card-media,
+  .training-row img:hover {
+    transform: none;
+    filter: none;
+  }
+}
+
