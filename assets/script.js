@@ -108,6 +108,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
       loginForm.reset();
       showLoginStatus("You have signed in successfully.", "success");
+      var signedInRoles = (data.roles || []).map(function (role) { return String(role).toLowerCase(); });
+      if (signedInRoles.some(function (role) {
+        return role === "systemadministrator" || role === "system administrator";
+      })) {
+        window.location.href = "admin.html";
+      }
     } catch (error) {
       showLoginStatus(error.message || "The KRS API could not be reached. Please try again.", "error");
     } finally {
