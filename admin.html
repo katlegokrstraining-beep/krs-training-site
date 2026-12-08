@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration | KRS Training &amp; Projects</title>
+<meta name="description" content="Secure KRS system administration dashboard.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="admin-body">
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.png" alt="KRS Training & Projects logo">
+      <span class="brand-text">KRS Training &amp; Projects<small>System administration</small></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-label="Toggle menu">Menu</button>
+    <nav class="primary-nav" aria-label="Administration">
+      <ul>
+        <li><a href="admin.html" class="active">Dashboard</a></li>
+        <li><a href="index.html">Public website</a></li>
+        <li><button class="admin-signout" id="admin-signout" type="button">Sign out</button></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="admin-main">
+  <div class="container">
+    <div class="admin-heading">
+      <div>
+        <div class="eyebrow">KRS portal / administration</div>
+        <h1>Admin dashboard</h1>
+        <p id="admin-welcome">Loading your administration workspace…</p>
+      </div>
+      <button class="btn btn-primary" id="admin-refresh" type="button">Refresh data</button>
+    </div>
+
+    <div id="admin-message" class="admin-message" role="status" aria-live="polite"></div>
+
+    <section class="admin-stats" aria-label="System overview">
+      <article class="admin-stat">
+        <span class="admin-stat-label">Registered accounts</span>
+        <strong id="stat-users">—</strong>
+        <small>Returned by the KRS API</small>
+      </article>
+      <article class="admin-stat">
+        <span class="admin-stat-label">Available roles</span>
+        <strong id="stat-roles">—</strong>
+        <small>Configured in the API</small>
+      </article>
+      <article class="admin-stat">
+        <span class="admin-stat-label">Active accounts</span>
+        <strong id="stat-active">—</strong>
+        <small>When account status is supplied</small>
+      </article>
+      <article class="admin-stat">
+        <span class="admin-stat-label">Inactive accounts</span>
+        <strong id="stat-inactive">—</strong>
+        <small>When account status is supplied</small>
+      </article>
+    </section>
+
+    <section class="admin-panel">
+      <div class="admin-panel-heading">
+        <div>
+          <div class="eyebrow">Identity management</div>
+          <h2>System users</h2>
+          <p>Live account information retrieved from the protected KRS API.</p>
+        </div>
+        <div class="admin-table-tools">
+          <label class="sr-only" for="user-search">Search users</label>
+          <input id="user-search" type="search" placeholder="Search by email or role">
+          <button class="btn btn-outline" id="export-users" type="button">Export CSV</button>
+        </div>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Email / account</th>
+              <th>Assigned roles</th>
+              <th>Account status</th>
+              <th>User ID</th>
+            </tr>
+          </thead>
+          <tbody id="users-table-body">
+            <tr><td colspan="4" class="admin-empty">Loading users from the API…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="admin-table-footer">
+        <span id="users-result-count">Waiting for API response</span>
+        <span id="users-last-updated"></span>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <div class="admin-panel-heading">
+        <div>
+          <div class="eyebrow">Access control</div>
+          <h2>Configured system roles</h2>
+          <p>Roles supplied by the KRS API.</p>
+        </div>
+      </div>
+      <div id="roles-list" class="admin-roles-list">
+        <span class="admin-muted">Loading roles…</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>&copy; 2026 KRS Training &amp; Projects.</span>
+      <span>Administration access is protected by the KRS API.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/config.js"></script>
+<script src="assets/script.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>
