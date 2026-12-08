@@ -10,16 +10,16 @@
    ============================================================ */
 
 :root {
-  --ink: #161616;
-  --red: #A8241C;
-  --red-dark: #7E1B15;
+  --ink: #17171B;
+  --red: #E30613;
+  --red-dark: #B9000B;
   --paper: #FFFFFF;
-  --mist: #F5F4F1;
-  --steel: #5B5F63;
-  --steel-light: #8A8E92;
-  --line: #E3E1DC;
+  --mist: #F0F0F2;
+  --steel: #55565B;
+  --steel-light: #777980;
+  --line: #DADAE0;
 
-  --display: "Source Serif 4", "Georgia", serif;
+  --display: "Public Sans", "Segoe UI", sans-serif;
   --body: "Public Sans", "Segoe UI", sans-serif;
 
   --max: 1200px;
@@ -443,3 +443,101 @@ footer.site-footer li { margin-bottom: 10px; font-size: 0.92rem; }
 .login-help { font-size: 0.82rem; color: var(--steel-light); margin-top: 18px; }
 @media (max-width: 860px) { .login-layout { grid-template-columns: 1fr; gap: 34px; } .login-section { padding: 48px 0; } }
 @media (max-width: 520px) { .login-panel { padding: 26px 22px; } }
+
+
+/* ============================================================
+   KRS brand alignment — based on the official KRS flyer
+   Primary red, charcoal, white and cool grey. This layer
+   tightens the visual language without changing page layouts.
+   ============================================================ */
+:root {
+  --ink: #17171B;
+  --red: #E30613;
+  --red-dark: #B9000B;
+  --paper: #FFFFFF;
+  --mist: #F0F0F2;
+  --steel: #55565B;
+  --steel-light: #777980;
+  --line: #DADAE0;
+  --display: "Public Sans", "Segoe UI", sans-serif;
+  --body: "Public Sans", "Segoe UI", sans-serif;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+h2 { letter-spacing: -0.02em; }
+.hero { border-top: 4px solid var(--red); }
+.hero-tag, .eyebrow, .card .tag, .project-entry .meta, .team-role {
+  color: var(--red);
+}
+nav.primary-nav a:hover,
+nav.primary-nav a.active {
+  color: var(--red);
+  border-color: var(--red);
+}
+.nav-cta, .nav-login { color: var(--red) !important; }
+.btn-primary {
+  background: var(--red);
+  border-color: var(--red);
+  color: #FFFFFF;
+}
+.btn-primary:hover {
+  background: var(--red-dark);
+  border-color: var(--red-dark);
+}
+.btn-outline:hover {
+  background: var(--red);
+  border-color: var(--red);
+  color: #FFFFFF;
+}
+.btn-on-dark:hover {
+  background: var(--red);
+  border-color: var(--red);
+  color: #FFFFFF;
+}
+section.on-ink {
+  background: var(--ink);
+  color: #FFFFFF;
+  border-top: 5px solid var(--red);
+}
+.cta-band {
+  background: var(--red);
+  color: #FFFFFF;
+}
+.cta-band p { color: #FFFFFF; }
+.cta-band .btn-on-dark {
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+.cta-band .btn-on-dark:hover {
+  background: #FFFFFF;
+  color: var(--red);
+}
+footer.site-footer {
+  background: var(--ink);
+  color: #DADAE0;
+  border-top: 5px solid var(--red);
+}
+footer.site-footer h4 { color: #FFFFFF; }
+footer.site-footer p,
+footer.site-footer li,
+.footer-bottom { color: #DADAE0; }
+footer.site-footer a:hover { color: #FFFFFF; }
+.footer-grid, .footer-bottom { border-color: #414148; }
+.login-section { background: var(--mist); }
+.login-panel { border-top: 4px solid var(--red); }
+.login-points li::before { color: var(--red); }
+.login-form input:focus {
+  border-color: var(--red);
+  outline: 2px solid rgba(227, 6, 19, 0.14);
+}
+.card-grid .card { border-top: 3px solid var(--red); }
+.stat .num { color: var(--red); }
+.team-initials { background: var(--red); }
+@media (max-width: 860px) {
+  nav.primary-nav ul { border-top-color: var(--line); }
+}
