@@ -38,8 +38,8 @@
       if (response.status === 403) throw new Error("Your account is not authorised to view this dashboard.");
       if (!response.ok) throw new Error("The learner overview could not be loaded (HTTP " + response.status + ").");
       const data = await response.json();
-      ["total-learners","active-learners","applicant-learners","completed-learners","unassigned-learners"].forEach((id, i) => {
-        const keys = ["totalLearners","activeLearners","applicantLearners","completedLearners","learnersWithoutApplications"];
+      ["total-learners","active-learners","applicant-learners","completed-learners","unassigned-learners","inactive-learners"].forEach((id, i) => {
+        const keys = ["totalLearners","activeLearners","applicantLearners","completedLearners","learnersWithoutApplications","inactiveLearners"];
         document.getElementById(id).textContent = number(data[keys[i]]);
       });
       renderRows(data.programmeBreakdown, "programme-breakdown", "programmeType", "No programme applications recorded.");
