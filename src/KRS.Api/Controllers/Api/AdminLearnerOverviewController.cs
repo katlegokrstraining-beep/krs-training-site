@@ -68,6 +68,7 @@ public class AdminLearnerOverviewController : ControllerBase
             generatedAtUtc = DateTime.UtcNow,
             totalLearners,
             activeLearners = statusCounts.Where(x => x.status == LearnerStatus.Active.ToString()).Sum(x => x.count),
+            inactiveLearners = statusCounts.Where(x => x.status == LearnerStatus.Inactive.ToString()).Sum(x => x.count),
             applicantLearners = statusCounts.Where(x => x.status == LearnerStatus.Applicant.ToString()).Sum(x => x.count),
             completedLearners = statusCounts.Where(x => x.status == LearnerStatus.Completed.ToString()).Sum(x => x.count),
             learnersWithoutApplications = totalLearners - learnersWithApplications,
