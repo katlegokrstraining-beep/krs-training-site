@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin Learner Overview | KRS Training &amp; Projects</title>
+<title>System Administrator | KRS Training &amp; Projects</title>
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,12 +12,19 @@
 </head>
 <body class="admin-page">
 <header class="site-header"><div class="nav-inner">
-<a class="brand" href="index.html"><img src="assets/logo.png" alt="KRS logo"><span class="brand-text">KRS Training &amp; Projects<small>Administrator portal</small></span></a>
-<nav class="primary-nav open" aria-label="Admin"><ul><li><a href="admin.html" class="active">Learner overview</a></li><li><a href="login.html" id="admin-signout">Sign out</a></li></ul></nav>
+<a class="brand" href="index.html"><img src="assets/logo.png" alt="KRS logo"><span class="brand-text">KRS Training &amp; Projects<small>System administrator portal</small></span></a>
+<nav class="primary-nav open" aria-label="Admin"><ul><li><a href="admin.html" class="active">Dashboards</a></li><li><a href="login.html" id="admin-signout">Sign out</a></li></ul></nav>
 </div></header>
 <main class="container admin-main">
-<div class="admin-heading"><div><div class="eyebrow">System administration</div><h1>Learner overview</h1><p>Monitor learner registrations, programme distribution and application progress.</p></div><button class="btn btn-outline" id="refresh-dashboard" type="button">Refresh data</button></div>
+<div class="admin-heading"><div><div class="eyebrow">System administration</div><h1>Administrator dashboards</h1><p>Switch between live views of learners, applications, training programmes and user accounts.</p></div><button class="btn btn-outline" id="refresh-dashboard" type="button">Refresh current view</button></div>
+<nav class="dashboard-switcher" aria-label="Select dashboard">
+<button type="button" class="dashboard-tab active" data-dashboard="learners" aria-pressed="true">Learner overview</button>
+<button type="button" class="dashboard-tab" data-dashboard="applications" aria-pressed="false">Applications</button>
+<button type="button" class="dashboard-tab" data-dashboard="courses" aria-pressed="false">Courses &amp; programmes</button>
+<button type="button" class="dashboard-tab" data-dashboard="users" data-admin-only="true" aria-pressed="false">User accounts</button>
+</nav>
 <div id="dashboard-message" class="admin-message" role="status" aria-live="polite">Loading live learner information…</div>
+<section class="dashboard-view" data-view="learners">
 <section class="admin-stats" aria-label="Learner totals">
 <article class="admin-stat"><span>Total registered learners</span><strong id="total-learners">—</strong><small>All learner records</small></article>
 <article class="admin-stat"><span>Active learners</span><strong id="active-learners">—</strong><small>Currently active</small></article>
@@ -31,6 +38,37 @@
 </section>
 <section class="admin-panel register-panel"><div class="panel-heading register-heading"><div><div class="eyebrow">Latest activity</div><h2>Recent learner registrations</h2></div><a class="link-arrow" href="learners.html">Open learner register</a></div>
 <div class="table-wrap"><table><thead><tr><th>Learner number</th><th>Learner</th><th>Email</th><th>Status</th><th>Registered</th></tr></thead><tbody id="recent-learners"><tr><td colspan="5" class="muted">Loading registrations…</td></tr></tbody></table></div></section>
+</section>
+<section class="dashboard-view" data-view="applications" hidden>
+<div class="admin-stats">
+<article class="admin-stat"><span>Total applications</span><strong id="total-applications">—</strong><small>All submitted applications</small></article>
+<article class="admin-stat"><span>Submitted</span><strong id="submitted-applications">—</strong><small>Awaiting initial review</small></article>
+<article class="admin-stat"><span>Under review</span><strong id="review-applications">—</strong><small>Currently being reviewed</small></article>
+<article class="admin-stat"><span>Awaiting documents</span><strong id="documents-applications">—</strong><small>Documents outstanding</small></article>
+<article class="admin-stat"><span>Accepted</span><strong id="accepted-applications">—</strong><small>Successful applications</small></article>
+</div>
+<article class="admin-panel"><div class="panel-heading"><div class="eyebrow">Admissions activity</div><h2>Recent applications</h2></div><div class="table-wrap"><table><thead><tr><th>Application number</th><th>Learner</th><th>Course</th><th>Status</th><th>Submitted</th><th>Documents</th></tr></thead><tbody id="application-rows"><tr><td colspan="6" class="muted">Loading applications…</td></tr></tbody></table></div></article>
+</section>
+<section class="dashboard-view" data-view="courses" hidden>
+<div class="admin-stats">
+<article class="admin-stat"><span>Total courses</span><strong id="total-courses">—</strong><small>All course records</small></article>
+<article class="admin-stat"><span>Active courses</span><strong id="active-courses">—</strong><small>Available courses</small></article>
+<article class="admin-stat"><span>Learnerships</span><strong id="learnership-courses">—</strong><small>Learnership programmes</small></article>
+<article class="admin-stat"><span>Short courses</span><strong id="short-courses">—</strong><small>Short-course offerings</small></article>
+<article class="admin-stat"><span>Skills programmes</span><strong id="skills-courses">—</strong><small>Skills programme offerings</small></article>
+</div>
+<article class="admin-panel"><div class="panel-heading"><div class="eyebrow">Training portfolio</div><h2>Course catalogue</h2></div><div class="table-wrap"><table><thead><tr><th>Course code</th><th>Course title</th><th>Programme type</th><th>Category</th><th>Modules</th><th>Status</th></tr></thead><tbody id="course-rows"><tr><td colspan="6" class="muted">Loading courses…</td></tr></tbody></table></div></article>
+</section>
+<section class="dashboard-view" data-view="users" hidden>
+<div class="admin-stats">
+<article class="admin-stat"><span>Accounts returned</span><strong id="total-users">—</strong><small>First page of accounts</small></article>
+<article class="admin-stat"><span>Active accounts</span><strong id="active-users">—</strong><small>Not locked</small></article>
+<article class="admin-stat"><span>Locked accounts</span><strong id="locked-users">—</strong><small>Currently locked</small></article>
+<article class="admin-stat"><span>System administrators</span><strong id="system-admin-users">—</strong><small>Accounts with admin role</small></article>
+<article class="admin-stat"><span>Training coordinators</span><strong id="coordinator-users">—</strong><small>Accounts with coordinator role</small></article>
+</div>
+<article class="admin-panel"><div class="panel-heading"><div class="eyebrow">Access control</div><h2>Recent user accounts</h2></div><div class="table-wrap"><table><thead><tr><th>Email</th><th>Roles</th><th>Account status</th><th>Failed sign-ins</th></tr></thead><tbody id="user-rows"><tr><td colspan="4" class="muted">Loading accounts…</td></tr></tbody></table></div><p class="panel-note">Account management is restricted to System Administrators. This dashboard is read-only.</p></article>
+</section>
 <footer class="admin-footer"><span id="last-updated">Dashboard data has not yet loaded.</span><span>Access restricted to authorised KRS staff.</span></footer>
 </main>
 <script src="assets/config.js"></script><script src="assets/admin-dashboard.js"></script>
