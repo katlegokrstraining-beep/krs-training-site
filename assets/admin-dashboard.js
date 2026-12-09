@@ -7,7 +7,7 @@
   const isAuthorised = isSystemAdmin || roles.includes("training coordinator") || roles.includes("administrator");
   const message = document.getElementById("dashboard-message");
   const number = value => Number(value || 0).toLocaleString("en-ZA");
-  const statusNames = {1:"Submitted",2:"Under review",3:"Awaiting documents",4:"Shortlisted",5:"Accepted",6:"Rejected",7:"Withdrawn"};
+  const statusNames = {1:"Submitted",2:"Under review",3:"Awaiting documents",4:"Shortlisted",5:"Accepted",6:"Rejected",7:"Withdrawn",Submitted:"Submitted",UnderReview:"Under review",AwaitingDocuments:"Awaiting documents",Shortlisted:"Shortlisted",Accepted:"Accepted",Rejected:"Rejected",Withdrawn:"Withdrawn"};
   const programmeNames = {1:"Learnership",2:"Short course",3:"Skills programme",4:"Qualification",5:"Other"};
   const learnerStatusNames = {1:"Applicant",2:"Active",3:"Completed",4:"Withdrawn",5:"Suspended",6:"Inactive"};
   let activeView = "learners";
