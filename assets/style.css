@@ -666,3 +666,25 @@ footer.site-footer a:hover { color: #FFFFFF; }
   .admin-table-tools { flex-direction: column; align-items: stretch; }
   .admin-table-tools input, .admin-table-tools button { width: 100%; }
 }
+
+
+/* Administrator dashboard navigation and dashboard-specific layouts */
+.admin-dashboard-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.admin-dashboard-tab{appearance:none;border:1px solid var(--line);background:#fff;color:var(--steel);padding:11px 17px;font:600 .88rem "Public Sans",sans-serif;cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.admin-dashboard-tab:hover{border-color:var(--red);color:var(--red)}
+.admin-dashboard-tab.active{background:var(--red);border-color:var(--red);color:#fff}
+.admin-dashboard-tab:focus-visible{outline:3px solid #D7A34A;outline-offset:2px}
+.admin-dashboard-view[hidden]{display:none!important}
+.admin-dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.admin-dashboard-grid .admin-panel{margin-top:0}
+.admin-breakdown{display:flex;flex-direction:column;gap:0}
+.admin-breakdown-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.admin-breakdown-row:last-child{border-bottom:0}
+.admin-breakdown-row span{color:var(--steel);font-size:.9rem}
+.admin-breakdown-row strong{font-size:1rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.admin-note{margin-top:14px;line-height:1.55}
+.admin-text-link{font-weight:700;color:var(--red);text-decoration:none}
+.admin-text-link:hover{text-decoration:underline}
+.admin-dashboard-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;color:var(--steel-light);font-size:.8rem}
+@media(max-width:760px){.admin-dashboard-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.admin-dashboard-nav{display:grid;grid-template-columns:1fr 1fr}.admin-dashboard-tab{padding:11px 8px;font-size:.8rem}.admin-dashboard-footer{flex-direction:column}}
